@@ -1,0 +1,329 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent-solid);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-accent-ink: var(--accent-ink);
+  --color-focus: var(--focus-ring);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-text: var(--danger-text);
+  --color-danger-solid: var(--danger-solid);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+}
+
+:root {
+  color-scheme: light;
+  /* Atmospheric sunlit sky fallback & translucent surfaces */
+  --bg-canvas: #8ab8ee;
+  --bg-surface: rgba(255, 255, 255, 0.72);
+  --bg-surface-fallback: #eef4fc;
+  --bg-glass-float: rgba(255, 255, 255, 0.64);
+  --bg-glass-header: rgba(255, 255, 255, 0.62);
+  --bg-glass-card: rgba(255, 255, 255, 0.70);
+  --bg-subtle: rgba(255, 255, 255, 0.44);
+  --border-subtle: rgba(255, 255, 255, 0.52);
+  --border-strong: rgba(21, 66, 135, 0.24);
+  --glass-border: rgba(255, 255, 255, 0.64);
+  --glass-highlight: rgba(255, 255, 255, 0.82);
+
+  /* High-contrast vibrant-sky inks (measured WCAG AA/AAA over worst-case glass composites) */
+  --text-primary: #10203a;
+  --text-secondary: #243b5e;
+  --text-muted: #3b5173;
+
+  /* Cobalt cerulean accent harmonizing with the sunlit sky */
+  --accent-solid: #1a56b0;
+  --accent-hover: #14448c;
+  --accent-soft: rgba(255, 255, 255, 0.78);
+  --accent-text: #154287;
+  --accent-ink: #f7faff;
+  --focus-ring: #1a56b0;
+
+  /* Semantic status tones */
+  --warning-bg: rgba(254, 243, 214, 0.88);
+  --warning-text: #7c4409;
+  --danger-bg: rgba(253, 232, 230, 0.9);
+  --danger-text: #8f2419;
+  --danger-solid: #a32c20;
+  --success-bg: rgba(226, 245, 232, 0.88);
+  --success-text: #175231;
+
+  /* Glass elevation & specular edge highlights */
+  --shadow-card:
+    inset 0 1px 0 var(--glass-highlight),
+    0 8px 28px rgba(18, 52, 114, 0.14),
+    0 2px 6px rgba(18, 52, 114, 0.06);
+  --shadow-float:
+    inset 0 1px 0 var(--glass-highlight),
+    0 16px 40px rgba(18, 48, 108, 0.2),
+    0 3px 10px rgba(18, 48, 108, 0.08);
+
+  /* Motion tokens (Emil Kowalski design engineering scale) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #0f1f42;
+  --bg-surface: rgba(14, 23, 44, 0.68);
+  --bg-surface-fallback: #14213d;
+  --bg-glass-float: rgba(14, 22, 42, 0.60);
+  --bg-glass-header: rgba(14, 22, 42, 0.58);
+  --bg-glass-card: rgba(14, 22, 42, 0.66);
+  --bg-subtle: rgba(255, 255, 255, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.26);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #f4f7fc;
+  --text-secondary: #cbd7ec;
+  --text-muted: #9eb0cf;
+
+  --accent-solid: #8cc0ff;
+  --accent-hover: #a6cfff;
+  --accent-soft: rgba(140, 192, 255, 0.2);
+  --accent-text: #c2deff;
+  --accent-ink: #0c1b36;
+  --focus-ring: #9bc8ff;
+
+  --warning-bg: rgba(54, 38, 16, 0.82);
+  --warning-text: #f3c88c;
+  --danger-bg: rgba(58, 24, 22, 0.85);
+  --danger-text: #f6aaa2;
+  --danger-solid: #b83d30;
+  --success-bg: rgba(20, 48, 34, 0.84);
+  --success-text: #a0dfb8;
+
+  --shadow-card:
+    inset 0 1px 0 var(--glass-highlight),
+    0 10px 30px rgba(4, 10, 26, 0.36),
+    0 2px 6px rgba(4, 10, 26, 0.22);
+  --shadow-float:
+    inset 0 1px 0 var(--glass-highlight),
+    0 18px 44px rgba(4, 10, 26, 0.48),
+    0 4px 12px rgba(4, 10, 26, 0.28);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    position: relative;
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    line-height: 1.5;
+    overscroll-behavior: none;
+  }
+
+  /* Illustrated sunlit park wallpaper: clouds, rolling green grass, pond, palms, and wildflowers */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-color: #1f5dbb;
+    background-image: url("/backgrounds/park-day.jpg");
+    background-position: center bottom;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  /* Matching twilight starlit park wallpaper for dark mode */
+  .dark body::before {
+    background-color: #122352;
+    background-image: url("/backgrounds/park-night.jpg");
+    background-position: center bottom;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  /* Soft atmospheric veil along top sky only so floating chrome feels anchored without dulling the park */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(16, 48, 108, 0.08) 0%,
+      transparent 42%,
+      transparent 100%
+    );
+  }
+
+  .dark body::after {
+    background: linear-gradient(
+      180deg,
+      rgba(6, 12, 28, 0.16) 0%,
+      transparent 46%,
+      transparent 100%
+    );
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+}
+
+/* Frosted glass material hierarchy */
+.card-surface {
+  background-color: var(--bg-glass-card);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+
+.float-surface {
+  background-color: var(--bg-glass-float);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+}
+
+.glass-header {
+  background-color: var(--bg-glass-header);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.28), 0 4px 18px rgba(18, 48, 108, 0.08);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+}
+
+.dark .glass-header {
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 6px 22px rgba(4, 10, 26, 0.28);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .card-surface,
+  .float-surface,
+  .glass-header {
+    background-color: var(--bg-surface-fallback);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* Safe-area padding utilities for installed mobile PWAs */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: -100%;
+  inset-inline-start: 1rem;
+  z-index: 60;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--accent-solid);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.skip-link:focus-visible {
+  inset-block-start: max(0.75rem, env(safe-area-inset-top));
+}
+
+/* Mobile-native interaction polish for controls (never applied to body copy) */
+.pressable {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* Tactile press feedback and drawer entrance gated cleanly with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .pressable {
+    transition-property: scale, background-color, border-color, color, opacity, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .pressable:active:not(:disabled) {
+    scale: 0.97;
+  }
+
+  .drawer-enter {
+    animation: drawer-slide-up 280ms var(--ease-drawer);
+  }
+
+  @keyframes drawer-slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-enter {
+    animation: drawer-fade 160ms var(--ease-out);
+  }
+
+  @keyframes drawer-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
