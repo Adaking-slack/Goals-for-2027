@@ -28,12 +28,54 @@ export function addDaysIso(isoDate: string, days: number): string {
   return toIsoDate(date);
 }
 
+export function getWeekDates(weekStartIso: string): string[] {
+  return Array.from({ length: 7 }, (_, index) => addDaysIso(weekStartIso, index));
+}
+
+export function getMonthGridDates(year: number, monthIndex: number): string[] {
+  const firstOfMonth = new Date(year, monthIndex, 1);
+  const startIso = getWeekStartIso(firstOfMonth);
+  const lastOfMonth = new Date(year, monthIndex + 1, 0);
+  const endWeekStart = getWeekStartIso(lastOfMonth);
+  const endIso = addDaysIso(endWeekStart, 6);
+
+  const dates: string[] = [];
+  let cursor = startIso;
+  while (cursor <= endIso && dates.length < 42) {
+    dates.push(cursor);
+    cursor = addDaysIso(cursor, 1);
+  }
+  return dates;
+}
+
 export function formatShortDate(isoDate: string): string {
   const date = parseIsoDate(isoDate);
   return new Intl.DateTimeFormat(undefined, {
     month: 'short',
     day: 'numeric',
   }).format(date);
+}
+
+export function formatMonthYear(year: number, monthIndex: number): string {
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(year, monthIndex, 1));
+}
+
+export function formatDayHeader(isoDate: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(parseIsoDate(isoDate));
+}
+
+export function formatWeekdayShort(isoDate: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+  }).format(parseIsoDate(isoDate));
 }
 
 export function formatWeekRange(weekStartIso: string): string {
@@ -53,6 +95,20 @@ export function formatWeekRange(weekStartIso: string): string {
   }).format(end);
 
   return `${startStr}–${endStr}`;
+}
+
+export function formatTimeDisplay(time24: string | null): string | null {
+  if (!time24) return null;
+  const [hoursStr, minsStr] = time24.split(':');
+  const hours = Number(hoursStr);
+  const mins = Number(minsStr);
+  if (Number.isNaN(hours) || Number.isNaN(mins)) return time24;
+  const d = new Date();
+  d.setHours(hours, mins, 0, 0);
+  return new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(d);
 }
 
 const pluralRules = new Intl.PluralRules('en-US');

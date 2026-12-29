@@ -309,22 +309,27 @@ export function ContentDashboardPage() {
               {metrics.productionStages.map((entry) => {
                 const widthPct = entry.count === 0 ? 0 : Math.max(8, (entry.count / maxStageCount) * 100);
                 return (
-                  <li key={entry.stage} className="flex items-center gap-3">
-                    <span className="w-28 shrink-0 truncate text-xs font-medium text-text-secondary sm:w-32">
-                      {entry.label}
-                    </span>
-                    <div
-                      className="h-2.5 flex-1 overflow-hidden rounded-full bg-subtle"
-                      aria-hidden="true"
+                  <li key={entry.stage}>
+                    <Link
+                      to={`/content/production?stage=${entry.stage}`}
+                      className="pressable flex items-center gap-3 rounded-lg px-1 py-1 hover:bg-subtle"
                     >
+                      <span className="w-28 shrink-0 truncate text-xs font-medium text-text-secondary sm:w-32">
+                        {entry.label}
+                      </span>
                       <div
-                        className="h-full rounded-full bg-accent transition-[width] duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
-                        style={{ width: `${widthPct}%` }}
-                      />
-                    </div>
-                    <span className="tabular-nums w-8 shrink-0 text-end text-xs font-semibold text-text-primary">
-                      {loading ? '—' : entry.count}
-                    </span>
+                        className="h-2.5 flex-1 overflow-hidden rounded-full bg-subtle"
+                        aria-hidden="true"
+                      >
+                        <div
+                          className="h-full rounded-full bg-accent transition-[width] duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
+                          style={{ width: `${widthPct}%` }}
+                        />
+                      </div>
+                      <span className="tabular-nums w-8 shrink-0 text-end text-xs font-semibold text-text-primary">
+                        {loading ? '—' : entry.count}
+                      </span>
+                    </Link>
                   </li>
                 );
               })}

@@ -4,6 +4,7 @@ import {
   DEFAULT_REFERENCE_COLLECTIONS,
   createDefaultChecklist,
 } from './constants';
+import { getWeekStartIso, parseIsoDate } from './dates';
 import type {
   ContentCategory,
   ContentCustomOption,
@@ -12,7 +13,19 @@ import type {
   PerformanceRecord,
   ReferenceCollection,
   WeeklyPlan,
+  WeeklyReview,
 } from './types';
+
+export function createEmptyWeeklyReview(): WeeklyReview {
+  return {
+    accomplished: '',
+    incomplete: '',
+    performedWell: '',
+    challenges: '',
+    lessonsLearned: '',
+    improveNextWeek: '',
+  };
+}
 
 function createId(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -519,5 +532,95 @@ export const contentRepository = {
     });
 
     return created;
+  },
+
+  // ── Calendar Scheduling & Weekly Plans ────────────────────────────────────
+
+  async moveItemToDate(
+    id: string,
+    publicationDate: string | null,
+    publicationTime?: string | null,
+  ): Promise<void> {
+    const existing = await db.contentItems.get(id);
+    if (!existing) return;
+
+    const plannedWeekStart = publicationDate
+      ? getWeekStartIso(parseIsoDate(publicationDate))
+      : existing.plannedWeekStart;
+
+    const shouldAdvanceIdeaStatus =
+      Boolean(publicationDate) &&
+      (existing.ideaStatus === 'raw' ||
+        existing.ideaStatus === 'developing' ||
+        existing.ideaStatus === 'ready');
+
+    await contentRepository.updateItem(id, {
+      publicationDate,
+      publicationTime:
+        publicationTime !== undefined ? publicationTime : existing.publicationTime,
+      plannedWeekStart,
+      inCalendar: Boolean(publicationDate),
+      ideaStatus: shouldAdvanceIdeaStatus ? 'planned' : existing.ideaStatus,
+      archivedAt: null,
+    });
+  },
+
+  async saveWeeklyPlan(
+    weekStart: string,
+    patch: Partial<Pick<WeeklyPlan, 'targets' | 'review'>>,
+  ): Promise<WeeklyPlan> {
+    const existing = await db.weeklyPlans.get(weekStart);
+    const next: WeeklyPlan = {
+      weekStart,
+      targets: patch.targets ?? existing?.targets ?? [],
+      review: patch.review ?? existing?.review ?? createEmptyWeeklyReview(),
+      updatedAt: new Date().toISOString(),
+    };
+    await db.weeklyPlans.put(next);
+    return next;
+  },
+
+  // ── Performance Tracker (Manual Metrics) ──────────────────────────────────
+
+  async createPerformanceRecord(
+    input: Omit<PerformanceRecord, 'id' | 'recordedAt' | 'updatedAt'>,
+  ): Promise<PerformanceRecord> {
+    const now = new Date().toISOString();
+    const record: PerformanceRecord = {
+      ...input,
+      id: createId('perf'),
+      observations: input.observations.trim(),
+      recordedAt: now,
+      updatedAt: now,
+    };
+
+    await db.transaction('rw', [db.performanceRecords, db.contentItems], async () => {
+      await db.performanceRecords.put(record);
+      const item = await db.contentItems.get(record.contentItemId);
+      if (item && item.productionStage !== 'published') {
+        await db.contentItems.update(item.id, {
+          productionStage: 'published',
+          ideaStatus: 'published',
+          publishedAt: item.publishedAt ?? now,
+          updatedAt: now,
+        });
+      }
+    });
+
+    return record;
+  },
+
+  async updatePerformanceRecord(
+    id: string,
+    patch: Partial<Omit<PerformanceRecord, 'id' | 'recordedAt'>>,
+  ): Promise<void> {
+    await db.performanceRecords.update(id, {
+      ...patch,
+      updatedAt: new Date().toISOString(),
+    });
+  },
+
+  async deletePerformanceRecord(id: string): Promise<void> {
+    await db.performanceRecords.delete(id);
   },
 };
