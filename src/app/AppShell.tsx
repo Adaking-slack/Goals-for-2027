@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Menu, WifiOff } from 'lucide-react';
-import { ALL_NAV_ITEMS } from './navigation';
+import { resolveActiveNavLabel } from './navigation';
 import { BrandMark } from '@/components/BrandMark';
 import { MobileNavDrawer } from '@/components/MobileNavDrawer';
 import { PwaUpdateBanner } from '@/components/PwaUpdateBanner';
@@ -82,10 +82,7 @@ export function AppShell({
     };
   }, []);
 
-  const currentItem =
-    ALL_NAV_ITEMS.find((item) =>
-      item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path),
-    ) ?? ALL_NAV_ITEMS[0];
+  const mobileHeaderTitle = resolveActiveNavLabel(location.pathname);
 
   const isCollapsed = viewport === 'tablet' ? tabletCollapsed : desktopCollapsed;
 
@@ -145,7 +142,7 @@ export function AppShell({
               >
                 <BrandMark className="h-6.5 w-6.5 shrink-0" />
                 <span className="truncate text-base font-semibold tracking-tight text-text-primary">
-                  {currentItem.id === 'home' ? 'LifeOS' : currentItem.label}
+                  {mobileHeaderTitle}
                 </span>
               </NavLink>
             </div>

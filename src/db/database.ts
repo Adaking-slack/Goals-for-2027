@@ -1,4 +1,13 @@
 import Dexie, { type EntityTable } from 'dexie';
+import type {
+  ContentCategory,
+  ContentCustomOption,
+  ContentItem,
+  ContentReference,
+  PerformanceRecord,
+  ReferenceCollection,
+  WeeklyPlan,
+} from '@/modules/content/types';
 
 export interface AppSettingRecord {
   key: string;
@@ -24,12 +33,32 @@ export interface BackupMetadata {
  */
 export class LifeOSDatabase extends Dexie {
   appSettings!: EntityTable<AppSettingRecord, 'key'>;
+  contentItems!: EntityTable<ContentItem, 'id'>;
+  contentCategories!: EntityTable<ContentCategory, 'id'>;
+  contentCustomOptions!: EntityTable<ContentCustomOption, 'id'>;
+  weeklyPlans!: EntityTable<WeeklyPlan, 'weekStart'>;
+  performanceRecords!: EntityTable<PerformanceRecord, 'id'>;
+  contentReferences!: EntityTable<ContentReference, 'id'>;
+  referenceCollections!: EntityTable<ReferenceCollection, 'id'>;
 
   constructor() {
     super('lifeos_db');
 
     this.version(1).stores({
       appSettings: '&key, updatedAt',
+    });
+
+    // Version 2: Content Creation Workspace shared relational schema
+    this.version(2).stores({
+      appSettings: '&key, updatedAt',
+      contentItems:
+        '&id, ideaStatus, productionStage, platform, format, categoryId, publicationDate, plannedWeekStart, inIdeasBank, inCalendar, archivedAt, createdAt, updatedAt, *tags, *referenceIds',
+      contentCategories: '&id, name, sortOrder',
+      contentCustomOptions: '&id, kind, label',
+      weeklyPlans: '&weekStart, updatedAt',
+      performanceRecords: '&id, contentItemId, platform, recordedAt, updatedAt',
+      contentReferences: '&id, platform, collectionId, savedAt, updatedAt, *tags, *linkedContentIds',
+      referenceCollections: '&id, name, sortOrder',
     });
   }
 }
