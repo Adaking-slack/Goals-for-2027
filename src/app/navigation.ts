@@ -127,10 +127,9 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'goals-2027',
-    label: '2027 Goals',
+    label: 'Annual Goals',
     path: '/goals',
     icon: Target,
-    expandable: true,
   },
   {
     id: 'career-academics',

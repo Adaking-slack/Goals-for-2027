@@ -8,6 +8,15 @@ import type {
   ReferenceCollection,
   WeeklyPlan,
 } from '@/modules/content/types';
+import type {
+  AnnualGoal,
+  GoalCategory,
+  GoalMilestone,
+  GoalObjective,
+  GoalProgressSnapshot,
+  GoalReview,
+  TaskItem,
+} from '@/modules/goals/types';
 
 export interface AppSettingRecord {
   key: string;
@@ -40,6 +49,13 @@ export class LifeOSDatabase extends Dexie {
   performanceRecords!: EntityTable<PerformanceRecord, 'id'>;
   contentReferences!: EntityTable<ContentReference, 'id'>;
   referenceCollections!: EntityTable<ReferenceCollection, 'id'>;
+  goals!: EntityTable<AnnualGoal, 'id'>;
+  goalCategories!: EntityTable<GoalCategory, 'id'>;
+  goalObjectives!: EntityTable<GoalObjective, 'id'>;
+  goalMilestones!: EntityTable<GoalMilestone, 'id'>;
+  tasks!: EntityTable<TaskItem, 'id'>;
+  goalReviews!: EntityTable<GoalReview, 'id'>;
+  goalProgressHistory!: EntityTable<GoalProgressSnapshot, 'id'>;
 
   constructor() {
     super('lifeos_db');
@@ -59,6 +75,27 @@ export class LifeOSDatabase extends Dexie {
       performanceRecords: '&id, contentItemId, platform, recordedAt, updatedAt',
       contentReferences: '&id, platform, collectionId, savedAt, updatedAt, *tags, *linkedContentIds',
       referenceCollections: '&id, name, sortOrder',
+    });
+
+    // Version 3: Annual Goals, Objectives, Milestones, Reviews & shared Tasks table
+    this.version(3).stores({
+      appSettings: '&key, updatedAt',
+      contentItems:
+        '&id, ideaStatus, productionStage, platform, format, categoryId, publicationDate, plannedWeekStart, inIdeasBank, inCalendar, archivedAt, createdAt, updatedAt, *tags, *referenceIds',
+      contentCategories: '&id, name, sortOrder',
+      contentCustomOptions: '&id, kind, label',
+      weeklyPlans: '&weekStart, updatedAt',
+      performanceRecords: '&id, contentItemId, platform, recordedAt, updatedAt',
+      contentReferences: '&id, platform, collectionId, savedAt, updatedAt, *tags, *linkedContentIds',
+      referenceCollections: '&id, name, sortOrder',
+      goals: '&id, year, categoryId, status, priority, targetDate, archivedAt, createdAt, updatedAt',
+      goalCategories: '&id, name, sortOrder',
+      goalObjectives:
+        '&id, goalId, year, level, parentObjectiveId, quarter, month, weekStart, status, targetDate',
+      goalMilestones: '&id, goalId, year, objectiveId, status, targetDate',
+      tasks: '&id, goalId, objectiveId, dueDate, completed, priority, createdAt, updatedAt',
+      goalReviews: '&id, year, periodType, periodKey, updatedAt',
+      goalProgressHistory: '&id, goalId, year, date, recordedAt',
     });
   }
 }

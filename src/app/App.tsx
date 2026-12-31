@@ -41,6 +41,31 @@ const ReferenceLibraryPage = lazy(() =>
     default: m.ReferenceLibraryPage,
   })),
 );
+const AnnualGoalsDashboardPage = lazy(() =>
+  import('@/modules/goals/AnnualGoalsDashboardPage').then((m) => ({
+    default: m.AnnualGoalsDashboardPage,
+  })),
+);
+const GoalsListPage = lazy(() =>
+  import('@/modules/goals/goalsList/GoalsListPage').then((m) => ({
+    default: m.GoalsListPage,
+  })),
+);
+const GoalDetailPage = lazy(() =>
+  import('@/modules/goals/detail/GoalDetailPage').then((m) => ({
+    default: m.GoalDetailPage,
+  })),
+);
+const MilestonesPage = lazy(() =>
+  import('@/modules/goals/milestones/MilestonesPage').then((m) => ({
+    default: m.MilestonesPage,
+  })),
+);
+const ReviewsPage = lazy(() =>
+  import('@/modules/goals/reviews/ReviewsPage').then((m) => ({
+    default: m.ReviewsPage,
+  })),
+);
 const SettingsPage = lazy(() =>
   import('@/modules/settings/SettingsPage').then((m) => ({
     default: m.SettingsPage,
@@ -70,7 +95,9 @@ export function App() {
     dismissUpdate,
   } = usePwaStatus();
 
-  const otherPrimaryItems = PRIMARY_NAV_ITEMS.filter((item) => item.id !== 'content-workspace');
+  const otherPrimaryItems = PRIMARY_NAV_ITEMS.filter(
+    (item) => item.id !== 'content-workspace' && item.id !== 'goals-2027',
+  );
 
   return (
     <BrowserRouter>
@@ -98,6 +125,15 @@ export function App() {
               <Route path="production" element={<ProductionTrackerPage />} />
               <Route path="performance" element={<PerformanceTrackerPage />} />
               <Route path="references" element={<ReferenceLibraryPage />} />
+            </Route>
+
+            {/* Annual Goals & Objectives (internal tab navigation — no sidebar dropdown) */}
+            <Route path="/goals">
+              <Route index element={<AnnualGoalsDashboardPage />} />
+              <Route path="list" element={<GoalsListPage />} />
+              <Route path="milestones" element={<MilestonesPage />} />
+              <Route path="reviews" element={<ReviewsPage />} />
+              <Route path=":goalId" element={<GoalDetailPage />} />
             </Route>
 
             <Route
