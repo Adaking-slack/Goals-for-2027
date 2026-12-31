@@ -36,7 +36,6 @@ import {
 import { computeGoalProgress, computeObjectiveProgress } from '../progress';
 import { goalsRepository } from '../repository';
 import { useAnnualGoals } from '../useAnnualGoals';
-import { AnnualGoalsNav } from '../components/AnnualGoalsNav';
 import { ProgressDonut } from '../components/ProgressVisuals';
 import { GoalFormModal, type GoalFormValues } from '../goalsList/GoalFormModal';
 import { MilestoneFormModal, type MilestoneFormValues } from './MilestoneFormModal';
@@ -153,7 +152,6 @@ export function GoalDetailPage() {
   if (loading) {
     return (
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-        <AnnualGoalsNav />
         <div className="card-surface rounded-3xl p-8 text-sm text-text-secondary">
           Loading goal workspace…
         </div>
@@ -164,7 +162,6 @@ export function GoalDetailPage() {
   if (!goal || !progress) {
     return (
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
-        <AnnualGoalsNav />
         <div className="card-surface flex flex-col items-start gap-3 rounded-3xl p-8">
           <h1 className="text-xl font-semibold text-text-primary">Goal not found</h1>
           <p className="text-sm text-text-secondary">
@@ -499,8 +496,6 @@ export function GoalDetailPage() {
           Back to {goal.year} Goals
         </Link>
       </div>
-
-      <AnnualGoalsNav />
 
       {feedback ? (
         <div

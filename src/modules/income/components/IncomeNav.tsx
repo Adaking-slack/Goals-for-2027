@@ -1,30 +1,31 @@
 import { NavLink } from 'react-router-dom';
-import { BookOpenCheck, Flag, LayoutDashboard, Target } from 'lucide-react';
+import {
+  Clock,
+  Layers,
+  LayoutDashboard,
+  ReceiptText,
+  Target,
+} from 'lucide-react';
 
-const INTERNAL_TABS = [
-  { id: 'dashboard', label: 'Dashboard', to: '/goals', icon: LayoutDashboard, end: true },
-  { id: 'goals', label: 'Goals', to: '/goals/list', icon: Target, end: false },
-  { id: 'milestones', label: 'Milestones', to: '/goals/milestones', icon: Flag, end: false },
-  {
-    id: 'reviews',
-    label: 'Reviews & Reflections',
-    to: '/goals/reviews',
-    icon: BookOpenCheck,
-    end: false,
-  },
+const INCOME_TABS = [
+  { id: 'dashboard', label: 'Dashboard', to: '/income', icon: LayoutDashboard, end: true },
+  { id: 'records', label: 'Income Records', to: '/income/records', icon: ReceiptText, end: false },
+  { id: 'sources', label: 'Income Sources', to: '/income/sources', icon: Layers, end: false },
+  { id: 'targets', label: 'Income Targets', to: '/income/targets', icon: Target, end: false },
+  { id: 'payments', label: 'Payment Tracker', to: '/income/payments', icon: Clock, end: false },
 ] as const;
 
 /**
- * Internal tab navigation for the Annual Goals section.
- * Keeps the main sidebar clean without a dropdown or extra top-level items.
+ * Internal tab navigation for the Income module.
+ * Keeps the main application sidebar clean without a dropdown or extra top-level items.
  */
-export function AnnualGoalsNav() {
+export function IncomeNav() {
   return (
     <nav
-      aria-label="Annual Goals sections"
+      aria-label="Income sections"
       className="card-surface flex gap-1 overflow-x-auto rounded-2xl p-1.5"
     >
-      {INTERNAL_TABS.map((tab) => {
+      {INCOME_TABS.map((tab) => {
         const Icon = tab.icon;
         return (
           <NavLink

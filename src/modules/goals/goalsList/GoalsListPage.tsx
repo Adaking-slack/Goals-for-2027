@@ -29,7 +29,6 @@ import {
 import { computeGoalProgress } from '../progress';
 import { goalsRepository } from '../repository';
 import { useAnnualGoals } from '../useAnnualGoals';
-import { AnnualGoalsNav } from '../components/AnnualGoalsNav';
 import { GoalFormModal, type GoalFormValues } from './GoalFormModal';
 import { ConfirmDialog } from '@/modules/content/components/ConfirmDialog';
 import { TaxonomyManagerModal } from '@/modules/content/components/TaxonomyManagerModal';
@@ -238,8 +237,6 @@ export function GoalsListPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-      <AnnualGoalsNav />
-
       {/* Header */}
       <header className="card-surface flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
         <div className="flex min-w-0 items-start gap-3">

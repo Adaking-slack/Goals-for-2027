@@ -2,16 +2,25 @@ import {
   BarChart3,
   Bookmark,
   BookOpen,
+  BookOpenCheck,
+  Briefcase,
   CalendarCheck2,
   CalendarDays,
+  Compass,
+  Feather,
+  FileText,
+  Flag,
   GraduationCap,
   Home,
   KanbanSquare,
+  LayoutDashboard,
   Lightbulb,
+  ListChecks,
   ListTodo,
   Palette,
   PenTool,
   Settings,
+  StickyNote,
   Target,
   Wallet,
   type LucideIcon,
@@ -97,6 +106,108 @@ export const CONTENT_SUB_ITEMS: NavSubItem[] = [
   },
 ];
 
+export const CAREER_SUB_ITEMS: NavSubItem[] = [
+  {
+    id: 'career-development',
+    label: 'Professional Career Development',
+    path: '/career/development',
+    icon: Compass,
+  },
+  {
+    id: 'career-applications',
+    label: 'Job Applications',
+    path: '/career/applications',
+    icon: Briefcase,
+  },
+  {
+    id: 'career-academics',
+    label: 'Academics & Examinations',
+    path: '/career/academics',
+    icon: GraduationCap,
+  },
+  {
+    id: 'career-notes',
+    label: 'Notes',
+    path: '/career/notes',
+    icon: FileText,
+  },
+];
+
+export const KNOWLEDGE_SUB_ITEMS: NavSubItem[] = [
+  {
+    id: 'knowledge-journal',
+    label: 'Journaling & Reflection',
+    path: '/knowledge/journal',
+    icon: Feather,
+  },
+  {
+    id: 'knowledge-notes',
+    label: 'Random Notes',
+    path: '/knowledge/notes',
+    icon: StickyNote,
+  },
+  {
+    id: 'knowledge-books',
+    label: 'Books Read',
+    path: '/knowledge/books',
+    icon: BookOpen,
+  },
+];
+
+export const GOALS_SUB_ITEMS: NavSubItem[] = [
+  {
+    id: 'goals-dashboard',
+    label: 'Dashboard',
+    path: '/goals',
+    icon: LayoutDashboard,
+  },
+  {
+    id: 'goals-list',
+    label: 'Goals',
+    path: '/goals/list',
+    icon: Target,
+  },
+  {
+    id: 'goals-milestones',
+    label: 'Milestones',
+    path: '/goals/milestones',
+    icon: Flag,
+  },
+  {
+    id: 'goals-reviews',
+    label: 'Reviews & Reflections',
+    path: '/goals/reviews',
+    icon: BookOpenCheck,
+  },
+];
+
+export const HABITS_SUB_ITEMS: NavSubItem[] = [
+  {
+    id: 'habits-dashboard',
+    label: 'Dashboard',
+    path: '/habits',
+    icon: LayoutDashboard,
+  },
+  {
+    id: 'habits-list',
+    label: 'My Habits',
+    path: '/habits/list',
+    icon: ListChecks,
+  },
+  {
+    id: 'habits-calendar',
+    label: 'Habit Calendar',
+    path: '/habits/calendar',
+    icon: CalendarDays,
+  },
+  {
+    id: 'habits-analytics',
+    label: 'Habit Analytics',
+    path: '/habits/analytics',
+    icon: BarChart3,
+  },
+];
+
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   {
     id: 'home',
@@ -123,13 +234,14 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
     label: 'Income',
     path: '/income',
     icon: Wallet,
-    expandable: true,
   },
   {
     id: 'goals-2027',
-    label: 'Annual Goals',
+    label: '2027 Goals',
     path: '/goals',
     icon: Target,
+    expandable: true,
+    children: GOALS_SUB_ITEMS,
   },
   {
     id: 'career-academics',
@@ -137,12 +249,15 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
     path: '/career',
     icon: GraduationCap,
     expandable: true,
+    children: CAREER_SUB_ITEMS,
   },
   {
     id: 'habits-tracker',
     label: 'Habits Tracker',
     path: '/habits',
     icon: CalendarCheck2,
+    expandable: true,
+    children: HABITS_SUB_ITEMS,
   },
   {
     id: 'personal-knowledge',
@@ -150,6 +265,7 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
     path: '/knowledge',
     icon: BookOpen,
     expandable: true,
+    children: KNOWLEDGE_SUB_ITEMS,
   },
 ];
 

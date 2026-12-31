@@ -177,6 +177,7 @@ function SidebarNavItem({
                 <li key={sub.id}>
                   <NavLink
                     to={sub.path}
+                    end={sub.path === item.path}
                     className={({ isActive }) =>
                       `pressable flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium ${
                         isActive

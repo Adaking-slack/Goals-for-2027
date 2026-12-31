@@ -66,6 +66,111 @@ const ReviewsPage = lazy(() =>
     default: m.ReviewsPage,
   })),
 );
+const MoodBoardCanvasPage = lazy(() =>
+  import('@/modules/moodboard/MoodBoardCanvasPage').then((m) => ({
+    default: m.MoodBoardCanvasPage,
+  })),
+);
+const IncomeDashboardPage = lazy(() =>
+  import('@/modules/income/IncomeDashboardPage').then((m) => ({
+    default: m.IncomeDashboardPage,
+  })),
+);
+const IncomeRecordsPage = lazy(() =>
+  import('@/modules/income/records/IncomeRecordsPage').then((m) => ({
+    default: m.IncomeRecordsPage,
+  })),
+);
+const IncomeSourcesPage = lazy(() =>
+  import('@/modules/income/sources/IncomeSourcesPage').then((m) => ({
+    default: m.IncomeSourcesPage,
+  })),
+);
+const IncomeTargetsPage = lazy(() =>
+  import('@/modules/income/targets/IncomeTargetsPage').then((m) => ({
+    default: m.IncomeTargetsPage,
+  })),
+);
+const PaymentTrackerPage = lazy(() =>
+  import('@/modules/income/payments/PaymentTrackerPage').then((m) => ({
+    default: m.PaymentTrackerPage,
+  })),
+);
+const HabitDashboardPage = lazy(() =>
+  import('@/modules/habits/HabitDashboardPage').then((m) => ({
+    default: m.HabitDashboardPage,
+  })),
+);
+const MyHabitsPage = lazy(() =>
+  import('@/modules/habits/list/MyHabitsPage').then((m) => ({
+    default: m.MyHabitsPage,
+  })),
+);
+const HabitDetailPage = lazy(() =>
+  import('@/modules/habits/detail/HabitDetailPage').then((m) => ({
+    default: m.HabitDetailPage,
+  })),
+);
+const HabitCalendarPage = lazy(() =>
+  import('@/modules/habits/calendar/HabitCalendarPage').then((m) => ({
+    default: m.HabitCalendarPage,
+  })),
+);
+const HabitAnalyticsPage = lazy(() =>
+  import('@/modules/habits/analytics/HabitAnalyticsPage').then((m) => ({
+    default: m.HabitAnalyticsPage,
+  })),
+);
+const CareerDashboardPage = lazy(() =>
+  import('@/modules/career/CareerDashboardPage').then((m) => ({
+    default: m.CareerDashboardPage,
+  })),
+);
+const ProfessionalDevelopmentPage = lazy(() =>
+  import('@/modules/career/development/ProfessionalDevelopmentPage').then((m) => ({
+    default: m.ProfessionalDevelopmentPage,
+  })),
+);
+const JobApplicationsPage = lazy(() =>
+  import('@/modules/career/applications/JobApplicationsPage').then((m) => ({
+    default: m.JobApplicationsPage,
+  })),
+);
+const AcademicsPage = lazy(() =>
+  import('@/modules/career/academics/AcademicsPage').then((m) => ({
+    default: m.AcademicsPage,
+  })),
+);
+const CareerNotesPage = lazy(() =>
+  import('@/modules/career/notes/CareerNotesPage').then((m) => ({
+    default: m.CareerNotesPage,
+  })),
+);
+const KnowledgeDashboardPage = lazy(() =>
+  import('@/modules/knowledge/KnowledgeDashboardPage').then((m) => ({
+    default: m.KnowledgeDashboardPage,
+  })),
+);
+const JournalingPage = lazy(() =>
+  import('@/modules/knowledge/journal/JournalingPage').then((m) => ({
+    default: m.JournalingPage,
+  })),
+);
+const RandomNotesPage = lazy(() =>
+  import('@/modules/knowledge/notes/RandomNotesPage').then((m) => ({
+    default: m.RandomNotesPage,
+  })),
+);
+const BooksReadPage = lazy(() =>
+  import('@/modules/knowledge/books/BooksReadPage').then((m) => ({
+    default: m.BooksReadPage,
+  })),
+);
+const HomeDashboardPage = lazy(() =>
+  import('@/modules/home/HomeDashboardPage').then((m) => ({
+    default: m.HomeDashboardPage,
+  })),
+);
 const SettingsPage = lazy(() =>
   import('@/modules/settings/SettingsPage').then((m) => ({
     default: m.SettingsPage,
@@ -96,7 +201,15 @@ export function App() {
   } = usePwaStatus();
 
   const otherPrimaryItems = PRIMARY_NAV_ITEMS.filter(
-    (item) => item.id !== 'content-workspace' && item.id !== 'goals-2027',
+    (item) =>
+      item.id !== 'home' &&
+      item.id !== 'content-workspace' &&
+      item.id !== 'goals-2027' &&
+      item.id !== 'mood-board' &&
+      item.id !== 'income' &&
+      item.id !== 'habits-tracker' &&
+      item.id !== 'career-academics' &&
+      item.id !== 'personal-knowledge',
   );
 
   return (
@@ -112,9 +225,51 @@ export function App() {
       >
         <Suspense fallback={<RouteLoadingFallback />}>
           <Routes>
+            <Route path="/" element={<HomeDashboardPage />} />
             {otherPrimaryItems.map((item) => (
               <Route key={item.id} path={item.path} element={<RouteStub item={item} />} />
             ))}
+
+            {/* Personal Knowledge parent + 3 nested dropdown subsections */}
+            <Route path="/knowledge">
+              <Route index element={<KnowledgeDashboardPage />} />
+              <Route path="journal" element={<JournalingPage />} />
+              <Route path="notes" element={<RandomNotesPage />} />
+              <Route path="books" element={<BooksReadPage />} />
+            </Route>
+
+            {/* Career & Academics parent + 4 nested dropdown subsections */}
+            <Route path="/career">
+              <Route index element={<CareerDashboardPage />} />
+              <Route path="development" element={<ProfessionalDevelopmentPage />} />
+              <Route path="applications" element={<JobApplicationsPage />} />
+              <Route path="academics" element={<AcademicsPage />} />
+              <Route path="notes" element={<CareerNotesPage />} />
+            </Route>
+
+            {/* Habits Tracker (internal tab navigation — no sidebar dropdown) */}
+            <Route path="/habits">
+              <Route index element={<HabitDashboardPage />} />
+              <Route path="list" element={<MyHabitsPage />} />
+              <Route path="calendar" element={<HabitCalendarPage />} />
+              <Route path="analytics" element={<HabitAnalyticsPage />} />
+              <Route path=":habitId" element={<HabitDetailPage />} />
+            </Route>
+
+            {/* Income & Financial Tracking (internal tab navigation — no sidebar dropdown) */}
+            <Route path="/income">
+              <Route index element={<IncomeDashboardPage />} />
+              <Route path="records" element={<IncomeRecordsPage />} />
+              <Route path="sources" element={<IncomeSourcesPage />} />
+              <Route path="targets" element={<IncomeTargetsPage />} />
+              <Route path="payments" element={<PaymentTrackerPage />} />
+            </Route>
+
+            {/* Single Central Mood Board Canvas (no sidebar dropdown, no multi-board UI) */}
+            <Route path="/mood-board">
+              <Route index element={<MoodBoardCanvasPage />} />
+              <Route path="*" element={<Navigate to="/mood-board" replace />} />
+            </Route>
 
             {/* Content Creation Workspace parent + 6 nested subsections */}
             <Route path="/content">

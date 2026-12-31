@@ -135,6 +135,7 @@ function DrawerNavItem({
                 <li key={sub.id}>
                   <NavLink
                     to={sub.path}
+                    end={sub.path === item.path}
                     onClick={onClose}
                     className={({ isActive }) =>
                       `pressable flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium ${
