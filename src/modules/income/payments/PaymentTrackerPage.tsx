@@ -14,7 +14,6 @@ import { PAYMENT_STATUS_LABELS, SUPPORTED_CURRENCIES } from '../constants';
 import { formatMoney } from '../currency';
 import { incomeRepository, type IncomeCrossLinks } from '../repository';
 import { useIncome } from '../useIncome';
-import { IncomeNav } from '../components/IncomeNav';
 import { IncomeRecordDetailModal } from '../components/IncomeRecordDetailModal';
 import { IncomeRecordFormModal } from '../components/IncomeRecordFormModal';
 import { RecordPaymentModal } from '../components/RecordPaymentModal';
@@ -301,8 +300,6 @@ export function PaymentTrackerPage() {
           </div>
         </div>
       </header>
-
-      <IncomeNav />
 
       {error ? (
         <div

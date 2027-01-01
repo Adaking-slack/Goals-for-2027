@@ -5,6 +5,17 @@ import {
   type AnnualGoalsDashboardMetrics,
 } from './progress';
 import { goalsRepository, type AnnualGoalsSnapshot } from './repository';
+import { useSyncRefresh } from '@/sync/events';
+
+const GOALS_SYNC_TABLES = [
+  'goals',
+  'goalCategories',
+  'goalObjectives',
+  'goalMilestones',
+  'tasks',
+  'goalReviews',
+  'goalProgressHistory',
+] as const;
 
 const YEAR_STORAGE_KEY = 'lifeos-goals-selected-year';
 
@@ -65,6 +76,8 @@ export function useAnnualGoals() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useSyncRefresh(GOALS_SYNC_TABLES, refresh);
 
   const availableYears = useMemo(() => {
     const set = new Set<number>([selectedYear, DEFAULT_GOAL_YEAR, DEFAULT_GOAL_YEAR + 1, DEFAULT_GOAL_YEAR + 2]);

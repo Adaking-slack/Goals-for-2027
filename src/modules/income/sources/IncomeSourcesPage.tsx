@@ -23,7 +23,6 @@ import {
 import { formatMoney } from '../currency';
 import { incomeRepository } from '../repository';
 import { useIncome } from '../useIncome';
-import { IncomeNav } from '../components/IncomeNav';
 import { IncomeSourceFormModal } from '../components/IncomeSourceFormModal';
 import type { CurrencyCode, IncomeSource } from '../types';
 
@@ -201,8 +200,6 @@ export function IncomeSourcesPage() {
           </div>
         </div>
       </header>
-
-      <IncomeNav />
 
       {error ? (
         <div

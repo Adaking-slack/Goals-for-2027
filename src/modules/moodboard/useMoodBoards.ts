@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { moodBoardRepository, type MoodBoardSnapshot } from './repository';
+import { useSyncRefresh } from '@/sync/events';
+
+const MOODBOARD_SYNC_TABLES = [
+  'moodBoards',
+  'moodBoardCategories',
+  'moodBoardItems',
+  'moodBoardCollections',
+] as const;
 
 const EMPTY_SNAPSHOT: MoodBoardSnapshot = {
   boards: [],
@@ -29,6 +37,8 @@ export function useMoodBoards() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useSyncRefresh(MOODBOARD_SYNC_TABLES, refresh);
 
   return {
     snapshot,

@@ -15,7 +15,6 @@ import { deriveIncomeRecord, todayIsoDate } from '../calculations';
 import { formatMoney, formatShortMoney } from '../currency';
 import { incomeRepository, type IncomeCrossLinks } from '../repository';
 import { useIncome } from '../useIncome';
-import { IncomeNav } from '../components/IncomeNav';
 import type {
   CurrencyCode,
   IncomeTarget,
@@ -340,8 +339,6 @@ export function IncomeTargetsPage() {
           </div>
         </div>
       </header>
-
-      <IncomeNav />
 
       {error ? (
         <div

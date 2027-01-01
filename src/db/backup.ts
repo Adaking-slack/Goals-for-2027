@@ -1,4 +1,4 @@
-import { db, type BackupMetadata } from './database';
+import { db, SYNCED_TABLE_SET, type BackupMetadata } from './database';
 
 export const BACKUP_APP_NAME = 'LifeOS';
 
@@ -8,9 +8,13 @@ export interface BackupStats {
   tables: Array<{ name: string; count: number }>;
 }
 
+function getDataTables() {
+  return db.tables.filter((t) => SYNCED_TABLE_SET.has(t.name));
+}
+
 export async function getStorageStats(): Promise<BackupStats> {
   const tables = await Promise.all(
-    db.tables.map(async (table) => ({
+    getDataTables().map(async (table) => ({
       name: table.name,
       count: await table.count(),
     })),
@@ -26,7 +30,7 @@ export async function getStorageStats(): Promise<BackupStats> {
 export async function exportDatabaseBackup(): Promise<BackupMetadata> {
   const tables: Record<string, unknown[]> = {};
 
-  for (const table of db.tables) {
+  for (const table of getDataTables()) {
     tables[table.name] = await table.toArray();
   }
 
@@ -82,14 +86,13 @@ export function parseBackupFile(rawText: string): BackupMetadata {
 export async function restoreDatabaseBackup(
   backup: BackupMetadata,
 ): Promise<{ restoredRecords: number }> {
-  const knownTableNames = new Set(db.tables.map((t) => t.name));
-  const targetTables = db.tables.filter((t) => t.name in backup.tables);
+  const targetTables = getDataTables().filter((t) => t.name in backup.tables);
 
   let restoredRecords = 0;
 
   await db.transaction('rw', targetTables, async () => {
     for (const [tableName, rows] of Object.entries(backup.tables)) {
-      if (!knownTableNames.has(tableName) || !Array.isArray(rows)) continue;
+      if (!SYNCED_TABLE_SET.has(tableName) || !Array.isArray(rows)) continue;
       const table = db.table(tableName);
       await table.clear();
       if (rows.length > 0) {

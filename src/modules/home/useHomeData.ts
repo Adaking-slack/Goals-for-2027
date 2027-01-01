@@ -6,6 +6,9 @@ import { goalsRepository, type AnnualGoalsSnapshot } from '@/modules/goals/repos
 import { habitsRepository, type HabitSnapshot } from '@/modules/habits/repository';
 import { incomeRepository, type IncomeSnapshot } from '@/modules/income/repository';
 import { todayLocalIso } from '@/modules/habits/calculations';
+import { useSyncRefresh } from '@/sync/events';
+
+const HOME_SYNC_TABLES = ['*'] as const;
 
 export interface DailyPriorityItem {
   id: string;
@@ -87,6 +90,8 @@ export function useHomeData() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useSyncRefresh(HOME_SYNC_TABLES, refresh);
 
   // Detect local midnight date rollover
   useEffect(() => {

@@ -6,6 +6,7 @@ import {
   Briefcase,
   CalendarCheck2,
   CalendarDays,
+  Clock,
   Compass,
   Feather,
   FileText,
@@ -13,12 +14,14 @@ import {
   GraduationCap,
   Home,
   KanbanSquare,
+  Layers,
   LayoutDashboard,
   Lightbulb,
   ListChecks,
   ListTodo,
   Palette,
   PenTool,
+  ReceiptText,
   Settings,
   StickyNote,
   Target,
@@ -208,6 +211,39 @@ export const HABITS_SUB_ITEMS: NavSubItem[] = [
   },
 ];
 
+export const INCOME_SUB_ITEMS: NavSubItem[] = [
+  {
+    id: 'income-dashboard',
+    label: 'Dashboard',
+    path: '/income',
+    icon: LayoutDashboard,
+  },
+  {
+    id: 'income-records',
+    label: 'Income Records',
+    path: '/income/records',
+    icon: ReceiptText,
+  },
+  {
+    id: 'income-sources',
+    label: 'Income Sources',
+    path: '/income/sources',
+    icon: Layers,
+  },
+  {
+    id: 'income-targets',
+    label: 'Income Targets',
+    path: '/income/targets',
+    icon: Target,
+  },
+  {
+    id: 'income-payments',
+    label: 'Payment Tracker',
+    path: '/income/payments',
+    icon: Clock,
+  },
+];
+
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   {
     id: 'home',
@@ -234,6 +270,8 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
     label: 'Income',
     path: '/income',
     icon: Wallet,
+    expandable: true,
+    children: INCOME_SUB_ITEMS,
   },
   {
     id: 'goals-2027',

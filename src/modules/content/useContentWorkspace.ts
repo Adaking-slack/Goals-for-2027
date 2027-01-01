@@ -7,6 +7,17 @@ import {
   contentRepository,
   type ContentWorkspaceSnapshot,
 } from './repository';
+import { useSyncRefresh } from '@/sync/events';
+
+const CONTENT_SYNC_TABLES = [
+  'contentItems',
+  'contentCategories',
+  'contentCustomOptions',
+  'weeklyPlans',
+  'performanceRecords',
+  'contentReferences',
+  'referenceCollections',
+] as const;
 
 const EMPTY_SNAPSHOT: ContentWorkspaceSnapshot = {
   items: [],
@@ -39,6 +50,8 @@ export function useContentWorkspace() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useSyncRefresh(CONTENT_SYNC_TABLES, refresh);
 
   const metrics: ContentDashboardMetrics = useMemo(
     () => computeContentDashboardMetrics(snapshot.items, snapshot.performanceRecords),

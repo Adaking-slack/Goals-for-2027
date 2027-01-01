@@ -3,11 +3,15 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { Menu, WifiOff } from 'lucide-react';
 import { resolveActiveNavLabel } from './navigation';
 import { BrandMark } from '@/components/BrandMark';
+import { ConflictResolverModal } from '@/components/ConflictResolverModal';
+import { MigrationModal } from '@/components/MigrationModal';
 import { MobileNavDrawer } from '@/components/MobileNavDrawer';
 import { PwaUpdateBanner } from '@/components/PwaUpdateBanner';
 import { SidebarNav } from '@/components/SidebarNav';
+import { SyncStatusPill } from '@/components/SyncStatusPill';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import type { ThemeMode } from '@/lib/theme';
+import { useAuth } from '@/sync/AuthContext';
 
 interface AppShellProps {
   children: ReactNode;
@@ -53,7 +57,24 @@ export function AppShell({
   const [desktopCollapsed, setDesktopCollapsed] = useState<boolean>(readDesktopCollapsed);
   // Tablet defaults to collapsed icon rail; user can expand/collapse freely.
   const [tabletCollapsed, setTabletCollapsed] = useState<boolean>(true);
+  const { status: authStatus, syncSnapshot } = useAuth();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [migrationOpen, setMigrationOpen] = useState(false);
+  const [conflictsOpen, setConflictsOpen] = useState(false);
+  const autoPromptedMigrationRef = useRef(false);
+
+  // Automatically offer the non-destructive migration modal once when an authenticated
+  // device has existing local records (e.g. goals created on your laptop before cloud sync).
+  useEffect(() => {
+    if (
+      authStatus === 'signed-in' &&
+      syncSnapshot.migrationNeededCount > 0 &&
+      !autoPromptedMigrationRef.current
+    ) {
+      autoPromptedMigrationRef.current = true;
+      setMigrationOpen(true);
+    }
+  }, [authStatus, syncSnapshot.migrationNeededCount]);
 
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
@@ -148,7 +169,12 @@ export function AppShell({
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
-              {!isOnline ? (
+              <SyncStatusPill
+                compact
+                onOpenConflicts={() => setConflictsOpen(true)}
+                onOpenMigration={() => setMigrationOpen(true)}
+              />
+              {!isOnline && authStatus !== 'signed-in' ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-warning-bg px-2.5 py-1 text-xs font-medium text-warning-text">
                   <WifiOff className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   Offline
@@ -157,6 +183,16 @@ export function AppShell({
               <ThemeToggle theme={theme} onToggle={onToggleTheme} className="h-10 w-10 px-0" />
             </div>
           </header>
+
+          {/* Desktop/Tablet Sync Status Bar */}
+          {authStatus === 'signed-in' ? (
+            <div className="hidden items-center justify-end px-8 pt-3 md:flex lg:px-10">
+              <SyncStatusPill
+                onOpenConflicts={() => setConflictsOpen(true)}
+                onOpenMigration={() => setMigrationOpen(true)}
+              />
+            </div>
+          ) : null}
 
           {/* Desktop/Tablet Offline Banner (only shown when offline) */}
           {!isOnline ? (
@@ -194,6 +230,9 @@ export function AppShell({
         onUpdate={onUpdateSw}
         onDismiss={onDismissSw}
       />
+
+      <MigrationModal open={migrationOpen} onClose={() => setMigrationOpen(false)} />
+      <ConflictResolverModal open={conflictsOpen} onClose={() => setConflictsOpen(false)} />
     </div>
   );
 }

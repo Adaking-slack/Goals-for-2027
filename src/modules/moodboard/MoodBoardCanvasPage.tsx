@@ -15,6 +15,9 @@ import {
   updateCentralImageGeometry,
 } from './centralBoard';
 import type { MoodBoardItem } from './types';
+import { useSyncRefresh } from '@/sync/events';
+
+const MOODBOARD_CANVAS_TABLES = ['moodBoards', 'moodBoardItems'] as const;
 
 interface DragState {
   kind: 'move' | 'resize';
@@ -64,6 +67,12 @@ export function MoodBoardCanvasPage() {
       active = false;
     };
   }, []);
+
+  useSyncRefresh(MOODBOARD_CANVAS_TABLES, async () => {
+    if (dragRef.current) return; // Don't interrupt an active pointer drag
+    const loaded = await loadCentralBoardImages();
+    setItems(loaded);
+  });
 
   const clearLongPress = () => {
     if (longPressTimerRef.current !== null) {

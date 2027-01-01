@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { knowledgeRepository, type KnowledgeSnapshot } from './repository';
+import { useSyncRefresh } from '@/sync/events';
+
+const KNOWLEDGE_SYNC_TABLES = [
+  'journalEntries',
+  'journalCategories',
+  'randomNotes',
+  'randomNoteCategories',
+  'books',
+] as const;
 
 const EMPTY_SNAPSHOT: KnowledgeSnapshot = {
   journalEntries: [],
@@ -30,6 +39,8 @@ export function useKnowledge() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useSyncRefresh(KNOWLEDGE_SYNC_TABLES, refresh);
 
   return { snapshot, loading, error, refresh };
 }

@@ -15,7 +15,6 @@ import { formatMoney } from '../currency';
 import { exportIncomeRecordsCsv } from '../exportCsv';
 import { incomeRepository, type IncomeCrossLinks } from '../repository';
 import { useIncome } from '../useIncome';
-import { IncomeNav } from '../components/IncomeNav';
 import { IncomeRecordDetailModal } from '../components/IncomeRecordDetailModal';
 import { IncomeRecordFormModal } from '../components/IncomeRecordFormModal';
 import { RecordPaymentModal } from '../components/RecordPaymentModal';
@@ -309,8 +308,6 @@ export function IncomeRecordsPage() {
           </div>
         </div>
       </header>
-
-      <IncomeNav />
 
       {error ? (
         <div

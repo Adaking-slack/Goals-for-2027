@@ -4,6 +4,27 @@ import {
   EMPTY_CAREER_PROFILE,
   type CareerSnapshot,
 } from './repository';
+import { useSyncRefresh } from '@/sync/events';
+
+const CAREER_SYNC_TABLES = [
+  'careerProfile',
+  'careerGoals',
+  'careerSkills',
+  'careerSkillCategories',
+  'careerCourses',
+  'careerCertifications',
+  'careerProjects',
+  'careerNetworking',
+  'careerMilestones',
+  'jobApplications',
+  'careerRecruitmentStages',
+  'academicProfiles',
+  'academicExams',
+  'academicStudySessions',
+  'academicResources',
+  'careerNotes',
+  'careerNoteCategories',
+] as const;
 
 const EMPTY_SNAPSHOT: CareerSnapshot = {
   profile: EMPTY_CAREER_PROFILE,
@@ -46,6 +67,8 @@ export function useCareer() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useSyncRefresh(CAREER_SYNC_TABLES, refresh);
 
   return { snapshot, loading, error, refresh };
 }

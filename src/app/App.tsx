@@ -1,10 +1,12 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './AppShell';
 import { PRIMARY_NAV_ITEMS } from './navigation';
+import { AuthGatePage } from '@/components/AuthGatePage';
 import { RouteStub } from '@/components/RouteStub';
 import { usePwaStatus } from '@/hooks/usePwaStatus';
 import { useTheme } from '@/hooks/useTheme';
+import { AuthProvider, useAuth } from '@/sync/AuthContext';
 
 const ContentDashboardPage = lazy(() =>
   import('@/modules/content/ContentDashboardPage').then((m) => ({
@@ -187,7 +189,9 @@ function RouteLoadingFallback() {
   );
 }
 
-export function App() {
+function AuthenticatedLifeOS() {
+  const { status: authStatus } = useAuth();
+  const [allowLocalPreview, setAllowLocalPreview] = useState(false);
   const { theme, setTheme, toggleTheme } = useTheme();
   const {
     isOnline,
@@ -199,6 +203,30 @@ export function App() {
     updateServiceWorker,
     dismissUpdate,
   } = usePwaStatus();
+
+  if (authStatus === 'loading') {
+    return (
+      <main className="flex min-h-dvh items-center justify-center p-6">
+        <div className="card-surface rounded-3xl px-6 py-4 text-sm font-medium text-text-secondary">
+          Loading LifeOS…
+        </div>
+      </main>
+    );
+  }
+
+  if (
+    authStatus === 'signed-out' ||
+    authStatus === 'password-recovery' ||
+    (authStatus === 'unconfigured' && !allowLocalPreview)
+  ) {
+    return (
+      <AuthGatePage
+        onContinueLocal={
+          authStatus === 'unconfigured' ? () => setAllowLocalPreview(true) : undefined
+        }
+      />
+    );
+  }
 
   const otherPrimaryItems = PRIMARY_NAV_ITEMS.filter(
     (item) =>
@@ -310,5 +338,13 @@ export function App() {
         </Suspense>
       </AppShell>
     </BrowserRouter>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <AuthenticatedLifeOS />
+    </AuthProvider>
   );
 }

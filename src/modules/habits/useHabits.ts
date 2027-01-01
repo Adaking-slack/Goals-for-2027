@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { habitsRepository, type HabitSnapshot } from './repository';
+import { useSyncRefresh } from '@/sync/events';
+
+const HABITS_SYNC_TABLES = [
+  'habits',
+  'habitCategories',
+  'habitRoutines',
+  'habitLogs',
+  'habitChallenges',
+  'habitReviews',
+] as const;
 
 const EMPTY_SNAPSHOT: HabitSnapshot = {
   habits: [],
@@ -31,6 +41,8 @@ export function useHabits() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useSyncRefresh(HABITS_SYNC_TABLES, refresh);
 
   return { snapshot, loading, error, refresh };
 }

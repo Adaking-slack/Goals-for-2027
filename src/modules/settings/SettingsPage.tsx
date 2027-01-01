@@ -1,16 +1,25 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
+  Cloud,
   Database,
   Download,
+  LogOut,
   Moon,
+  RefreshCw,
   Smartphone,
   Sun,
   Upload,
+  UploadCloud,
   Wifi,
   WifiOff,
 } from 'lucide-react';
+import { ConflictResolverModal } from '@/components/ConflictResolverModal';
+import { MigrationModal } from '@/components/MigrationModal';
+import { useAuth } from '@/sync/AuthContext';
+import { syncEngine } from '@/sync/syncEngine';
 import {
   downloadBackupFile,
   exportDatabaseBackup,
@@ -44,6 +53,9 @@ export function SettingsPage({
   canInstall,
   onInstall,
 }: SettingsPageProps) {
+  const { status: authStatus, user, syncSnapshot, signOut } = useAuth();
+  const [migrationOpen, setMigrationOpen] = useState(false);
+  const [conflictsOpen, setConflictsOpen] = useState(false);
   const [stats, setStats] = useState<BackupStats | null>(null);
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
   const [pendingBackup, setPendingBackup] = useState<{
@@ -156,9 +168,103 @@ export function SettingsPage({
           Settings
         </h1>
         <p className="text-pretty text-base text-text-secondary">
-          Configure appearance, local backups, and Progressive Web App status.
+          Manage your cloud account, cross-device sync, appearance, and backups.
         </p>
       </header>
+
+      {/* Cloud Account & Synchronisation */}
+      <section aria-labelledby="cloud-sync-heading" className="card-surface rounded-2xl p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h2
+              id="cloud-sync-heading"
+              className="inline-flex items-center gap-2 text-base font-semibold text-text-primary"
+            >
+              <Cloud className="h-4.5 w-4.5 text-accent-text" strokeWidth={1.75} aria-hidden="true" />
+              Cloud account & sync
+            </h2>
+            <p className="text-sm text-text-secondary">
+              {authStatus === 'signed-in' && user
+                ? `Signed in as ${user.email ?? 'your account'}`
+                : 'Cloud backend is not configured yet. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to enable cross-device sync.'}
+            </p>
+          </div>
+          {authStatus === 'signed-in' ? (
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="pressable inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-border-strong bg-subtle px-3.5 text-xs font-semibold text-text-primary hover:bg-danger-bg hover:text-danger-text"
+            >
+              <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              Sign out
+            </button>
+          ) : null}
+        </div>
+
+        {authStatus === 'signed-in' ? (
+          <div className="mt-4 flex flex-col gap-3">
+            <dl className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl bg-subtle px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-text-muted">Sync status</dt>
+                <dd className="text-sm font-semibold capitalize text-text-primary">
+                  {syncSnapshot.status === 'saved' ? 'All changes saved' : syncSnapshot.status}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-subtle px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-text-muted">Pending changes</dt>
+                <dd className="tabular-nums text-sm font-semibold text-text-primary">
+                  {syncSnapshot.pendingCount}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-subtle px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-text-muted">Last synced</dt>
+                <dd className="tabular-nums text-sm font-semibold text-text-primary">
+                  {syncSnapshot.lastSyncedAt
+                    ? new Date(syncSnapshot.lastSyncedAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                    : 'Not yet'}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void syncEngine.syncNow()}
+                className="pressable inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-accent px-3.5 text-xs font-semibold text-accent-ink hover:bg-accent-hover"
+              >
+                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                Sync now
+              </button>
+              <button
+                type="button"
+                onClick={() => setMigrationOpen(true)}
+                className="pressable inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-border-strong bg-subtle px-3.5 text-xs font-semibold text-text-primary hover:bg-accent-soft"
+              >
+                <UploadCloud className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                {syncSnapshot.migrationNeededCount > 0
+                  ? `Migrate local records (${syncSnapshot.migrationNeededCount})`
+                  : 'Check local migration'}
+              </button>
+              {syncSnapshot.conflictCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setConflictsOpen(true)}
+                  className="pressable inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-warning-bg px-3.5 text-xs font-semibold text-warning-text"
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  Resolve conflicts ({syncSnapshot.conflictCount})
+                </button>
+              ) : null}
+            </div>
+
+            <MigrationModal open={migrationOpen} onClose={() => setMigrationOpen(false)} />
+            <ConflictResolverModal open={conflictsOpen} onClose={() => setConflictsOpen(false)} />
+          </div>
+        ) : null}
+      </section>
 
       {/* Appearance */}
       <section aria-labelledby="appearance-heading" className="card-surface rounded-2xl p-6">
